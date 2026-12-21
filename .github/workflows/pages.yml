@@ -1,0 +1,55 @@
+name: Publish Baima Film
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - index.html
+      - film/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Check player and build offline edition
+        run: |
+          for script in film/*.js; do node --check "$script"; done
+          node film/build.mjs
+      - name: Stage only the film and its runtime files
+        run: |
+          mkdir -p _site/film/art _site/film/audio
+          cp index.html 白马之盟.html _site/
+          cp film/{animation,player,story}.js film/cinema.css _site/film/
+          cp film/art/*.webp _site/film/art/
+          cp film/audio/*.mp3 _site/film/audio/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: publish
