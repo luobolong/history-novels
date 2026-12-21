@@ -7,9 +7,9 @@ const inline=(file,type)=>'data:'+type+';base64,'+readFileSync(url(file)).toStri
 
 const html=text('index.html')
   .replace('<link rel="stylesheet" href="film/cinema.css">',()=>'<style>\n'+text('film/cinema.css')+'\n</style>')
-  .replace(/src="(film\/(?:audio|art)\/[^"]+)"/g,(_,file)=>
+  .replace(/src="(film\/(?:audio|art)\/[^"?]+)(?:\?[^"]*)?"/g,(_,file)=>
     'src="'+inline(file,file.endsWith('.mp3')?'audio/mpeg':'image/webp')+'"')
-  .replace(/<script src="(film\/[^"]+)"><\/script>/g,(_,file)=>{
+  .replace(/<script src="(film\/[^"?]+)(?:\?[^"]*)?"><\/script>/g,(_,file)=>{
     let body=text(file);
     if(file==='film/animation.js'){
       const pages=[...new Set([...body.matchAll(/\['([a-z]+)',[01](?:,\d+)?\]/g)].map(m=>m[1]))];
